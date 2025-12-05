@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Личный дневник настроения</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Модалка входа/регистрации -->
+  <dialog id="auth-modal" class="auth-modal">
+    <div class="auth-modal-content">
+      <button class="close-modal" id="close-auth-modal" aria-label="Закрыть">×</button>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-tab="login">Вход</button>
+        <button class="auth-tab" data-tab="register">Регистрация</button>
+      </div>
+
+      <!-- Форма входа -->
+      <form id="login-form" class="auth-form active">
+        <h3>Вход в дневник</h3>
+        <div class="form-block">
+          <label for="login-email">Email</label>
+          <input type="email" id="login-email" required placeholder="ваш@email.com">
+        </div>
+        <div class="form-block">
+          <label for="login-password">Пароль</label>
+          <input type="password" id="login-password" required placeholder="••••••••">
+        </div>
+        <button type="submit" class="primary-button">Войти</button>
+        <p class="auth-hint">Нет аккаунта? <a href="#" class="switch-to-register">Зарегистрируйтесь</a></p>
+      </form>
+
+      <!-- Форма регистрации -->
+      <form id="register-form" class="auth-form">
+        <h3>Регистрация</h3>
+        <div class="form-block">
+          <label for="register-username">Имя пользователя</label>
+          <input type="text" id="register-username" required placeholder="Как вас называть?">
+        </div>
+        <div class="form-block">
+          <label for="register-email">Email</label>
+          <input type="email" id="register-email" required placeholder="ваш@email.com">
+        </div>
+        <div class="form-block">
+          <label for="register-password">Пароль</label>
+          <input type="password" id="register-password" required placeholder="Минимум 6 символов">
+        </div>
+        <div class="form-block">
+          <label for="register-name">Имя (необязательно)</label>
+          <input type="text" id="register-name" placeholder="Ваше настоящее имя">
+        </div>
+        <button type="submit" class="primary-button">Создать аккаунт</button>
+        <p class="auth-hint">Уже есть аккаунт? <a href="#" class="switch-to-login">Войдите</a></p>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Хедер с информацией о пользователе -->
+  <header class="user-header" id="user-header" style="display: none;">
+    <div class="user-info">
+      <img class="user-avatar" id="user-avatar" src="" alt="Аватар">
+      <div class="user-details">
+        <span class="user-name" id="user-name"></span>
+        <span class="user-email" id="user-email"></span>
+      </div>
+      <div class="user-actions">
+        <button class="ghost-button" id="admin-btn" style="display: none;">Админка</button>
+        <button class="ghost-button" id="logout-btn">Выйти</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="ambient-glow"></div>
+
+  <!-- Основной хедер с центрированным контентом -->
+  <header class="app-header">
+    <div class="header-top">
+      <div class="logo">
+        <span class="logo-icon">🌠</span>
+        <span class="logo-text">The Nebula of Emotion</span>
+      </div>
+      <div class="auth-buttons" id="auth-buttons">
+        <button class="ghost-button" id="open-login-modal">Войти</button>
+        <button class="primary-button small" id="open-register-modal">Регистрация</button>
+        <button id="sound-toggle" class="ghost-button small" title="Включить/выключить звук">🔊</button>
+      </div>
+    </div>
+
+    <div class="header-content-wrapper">
+      <div class="header-text">
+        <p class="eyebrow">Цифровой дневник</p>
+        <h1>Моё эмоциональное пространство</h1>
+        <p class="subtitle">
+          Место, где можно честно поговорить с собой и сохранить важные чувства.
+        </p>
+        <button class="primary-button fireflies-header-btn" id="header-fireflies-btn">
+          ✨ Зажечь светлячка
+        </button>
+      </div>
+
+      <article class="forecast-card" id="forecast-card" aria-live="polite">
+        <div class="forecast-icon" id="forecast-icon">🌫️</div>
+        <div class="forecast-meta">
+          <p class="forecast-title" id="forecast-title">Сегодня переменная облачность чувств.</p>
+          <p class="forecast-message" id="forecast-message">Будь к себе внимательнее.</p>
+        </div>
+      </article>
+    </div>
+
+  </header>
+
+  <main class="app-shell">
+    <nav class="tab-nav" aria-label="Разделы дневника">
+      <button class="tab-button active" data-target="new-entry">Новая запись</button>
+      <button class="tab-button" data-target="emotion-map">Моя эмоциональная карта</button>
+      <button class="tab-button" data-target="time-capsules">Капсулы времени</button>
+      <button class="tab-button" data-target="library">Библиотека</button>
+    </nav>
+
+    <section id="new-entry" class="tab-panel active" aria-labelledby="Новая запись">
+      <div class="panel-card">
+        <h2>Как ты чувствуешь себя сейчас?</h2>
+        <form id="entry-form" class="entry-form">
+          <div class="form-block">
+            <p class="label">Выбери эмоцию</p>
+            <div class="emotion-picker" id="emotion-picker">
+            </div>
+          </div>
+
+          <div class="form-block">
+            <div class="slider-header">
+              <p class="label">Интенсивность</p>
+              <span id="intensity-value" class="badge">5</span>
+            </div>
+            <input
+              type="range"
+              min="1"
+              max="10"
+              value="5"
+              id="intensity-slider"
+              name="intensity"
+            />
+          </div>
+
+          <div class="form-block">
+            <label for="entry-notes" class="label">Расскажи чуть подробнее</label>
+            <textarea
+              id="entry-notes"
+              name="notes"
+              rows="4"
+              placeholder="Например: сегодня я чувствую спокойствие, потому что..."
+              required
+            ></textarea>
+          </div>
+
+          <button type="submit" class="primary-button">Сохранить</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="emotion-map" class="tab-panel" aria-labelledby="Моя звёздная карта">
+      <div class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h2>Карта твоих чувств</h2>
+            <p>Каждая запись становится звёздочкой на небосводе твоей жизни💫</p>
+          </div>
+          <button class="ghost-button" id="analyze-week">Анализ недели</button>
+        </div>
+        <div class="analysis-banner" id="analysis-banner" hidden></div>
+        <div class="bubble-canvas" id="bubble-canvas" aria-label="Плавающие эмоции"></div>
+
+        <!-- Колесо года -->
+        <div class="year-wheel-container" id="year-wheel-container">
+          <div class="year-wheel-title">
+            <h3>Колесо года</h3>
+            <button class="ghost-button" id="update-season-stats">Обновить статистику</button>
+          </div>
+          <div class="year-wheel-visual">
+            <div class="season-svg-container">
+              <svg class="season-svg" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="48" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/>
+              </svg>
+            </div>
+            <div class="year-wheel-center" id="current-season">🌷</div>
+          </div>
+          <div class="year-wheel-stats" id="season-stats">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="time-capsules" class="tab-panel" aria-labelledby="Капсулы времени">
+      <div class="panel-card">
+        <h2>Капсулы поддержки</h2>
+        <p class="section-hint">
+          Напиши письмо себе в будущее, выбери условие открытия и доверься магии.
+        </p>
+        <form id="capsule-form" class="capsule-form">
+          <div class="form-block">
+            <label for="capsule-message" class="label">Сообщение</label>
+            <textarea
+              id="capsule-message"
+              name="capsule-message"
+              rows="3"
+              placeholder="Например: если вдруг станет грустно несколько дней подряд..."
+              required
+            ></textarea>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-block">
+              <label class="label" for="condition-type">Тип условия</label>
+              <select id="condition-type" name="condition-type">
+                <option value="time">Открыть через N дней</option>
+                <option value="streak">Если N дней подряд будет emotion</option>
+              </select>
+            </div>
+
+            <div class="form-block" id="time-condition-block">
+              <label class="label" for="time-delay">Количество дней</label>
+              <input type="number" id="time-delay" name="time-delay" min="1" value="7" />
+            </div>
+
+            <div class="form-block hidden" id="streak-condition-block">
+              <label class="label">Эмоция и длительность</label>
+              <div class="streak-inputs">
+                <select id="streak-emotion" name="streak-emotion"></select>
+                <input type="number" id="streak-days" name="streak-days" min="2" value="3" />
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="primary-button">Запечатать капсулу</button>
+        </form>
+
+        <div class="capsules-grid" id="capsules-grid"></div>
+      </div>
+    </section>
+
+    <section id="library" class="tab-panel" aria-labelledby="Библиотека спокойствия">
+      <div class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h2>Библиотека спокойствия</h2>
+            <p class="section-hint">Выбери раздел для работы с собой</p>
+          </div>
+        </div>
+
+        <div class="library-tabs">
+          <button class="library-tab active" data-target="practices">Практики</button>
+          <button class="library-tab" data-target="articles">Статьи</button>
+        </div>
+
+        <!-- Практики -->
+        <div id="practices" class="library-sections active">
+          <div class="library-grid">
+            <article class="library-card practice" data-practice="square-breath">
+              <div class="library-illustration square-breath"></div>
+              <div>
+                <p class="library-type">Практика</p>
+                <h3>Дыхание квадратом</h3>
+                <p>Мягкий ритм вдоха и выдоха по сторонам воображаемого квадрата, чтобы вернуть себе опору.</p>
+              </div>
+              <button class="library-button" data-action="start-practice">Начать</button>
+            </article>
+
+            <article class="library-card practice" data-practice="grounding">
+              <div class="library-illustration grounding"></div>
+              <div>
+                <p class="library-type">Практика</p>
+                <h3>Заземление 5-4-3-2-1</h3>
+                <p>Наблюдай пять чувств вокруг, чтобы мягко вернуться в настоящий момент.</p>
+              </div>
+              <button class="library-button" data-action="start-practice">Попробовать</button>
+            </article>
+
+            <article class="library-card practice" data-practice="breath-meditation">
+              <div class="library-illustration glow-icon">🧘</div>
+              <div>
+                <p class="library-type">Практика</p>
+                <h3>Медитация на дыхание</h3>
+                <p>10-минутная практика наблюдения за дыханием для успокоения ума.</p>
+              </div>
+              <button class="library-button" data-action="start-practice">Начать</button>
+            </article>
+
+            <article class="library-card practice" data-practice="morning-pages">
+              <div class="library-illustration glow-icon">📝</div>
+              <div>
+                <p class="library-type">Практика</p>
+                <h3>Утренние страницы</h3>
+                <p>3 страницы свободного письма для очистки сознания с утра.</p>
+              </div>
+              <button class="library-button" data-action="start-practice">Начать</button>
+            </article>
+          </div>
+        </div>
+
+        <!-- Статьи -->
+        <div id="articles" class="library-sections">
+          <div class="library-grid">
+            <article class="library-card article" data-article="gratitude">
+              <div class="library-illustration glow-icon">✨</div>
+              <div>
+                <p class="library-type">Статья</p>
+                <h3>Сила благодарности</h3>
+                <p>Почему маленькие «спасибо» способны разворачивать внутренний компас к свету.</p>
+              </div>
+              <button class="library-button ghost" data-action="read-article">Читать</button>
+            </article>
+
+            <article class="library-card article" data-article="evening-rituals">
+              <div class="library-illustration glow-icon">🌙</div>
+              <div>
+                <p class="library-type">Статья</p>
+                <h3>Ритуалы вечернего покоя</h3>
+                <p>Небольшие занятия перед сном, которые помогают телу и разуму переключиться.</p>
+              </div>
+              <button class="library-button ghost" data-action="read-article">Читать</button>
+            </article>
+
+            <article class="library-card article" data-article="emotions-guide">
+              <div class="library-illustration glow-icon">💭</div>
+              <div>
+                <p class="library-type">Статья</p>
+                <h3>Эмоции как проводники</h3>
+                <p>Как научиться слушать, а не подавлять свои чувства.</p>
+              </div>
+              <button class="library-button ghost" data-action="read-article">Читать</button>
+            </article>
+
+            <article class="library-card article" data-article="seasonal-mood">
+              <div class="library-illustration glow-icon">🌱</div>
+              <div>
+                <p class="library-type">Статья</p>
+                <h3>Сезонные циклы настроения</h3>
+                <p>Как время года влияет на наше эмоциональное состояние и что с этим делать.</p>
+              </div>
+              <button class="library-button ghost" data-action="read-article">Читать</button>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="fireflies-container" id="fireflies-container"></div>
+
+  <dialog id="capsule-modal" class="capsule-modal">
+    <div class="modal-content">
+      <button class="close-modal" id="close-modal" aria-label="Закрыть">×</button>
+      <p class="modal-eyebrow">Сообщение из прошлого</p>
+      <h3 id="modal-title">Твоя капсула</h3>
+      <p id="modal-text"></p>
+      <button class="primary-button" id="mark-opened">Принять послание</button>
+    </div>
+  </dialog>
+
+  <dialog id="weekly-summary-modal" class="capsule-modal">
+    <div class="modal-content">
+      <button class="close-modal" id="close-weekly-summary" aria-label="Закрыть">×</button>
+      <p class="modal-eyebrow">Эмоциональное отражение</p>
+      <h3>Итоги недели</h3>
+      <div id="weekly-summary-content"></div>
+      <button class="primary-button" id="close-weekly-btn">Закрыть</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="auth.js"></script>
+  <script type="module" src="db.js"></script>
+  <script src="script.js"></script>
+  <script src="main.js"></script>
+  <script src="library.js"></script>
+
+</body>
+</html>
